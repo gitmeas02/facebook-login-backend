@@ -46,6 +46,40 @@ export class AuthService {
     };
   }
 
+  async exchangeCodeForToken(code: string, redirectUri: string): Promise<any> {
+    try {
+      const appId = this.configService.get<string>('FACEBOOK_APP_ID');
+      const appSecret = this.configService.get<string>('FACEBOOK_APP_SECRET');
+      
+      if (!appId || !appSecret) {
+        throw new Error('Facebook app credentials not configured');
+      }
+      
+      console.log('Exchanging authorization code for access token...');
+      console.log('App ID:', appId);
+      console.log('Redirect URI:', redirectUri);
+      
+      const tokenUrl = `https://graph.facebook.com/v23.0/oauth/access_token?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${appSecret}&code=${code}`;
+      
+      const response = await fetch(tokenUrl, {
+        method: 'GET',
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        console.error('Facebook token exchange error:', data.error);
+        throw new Error(`Facebook token exchange failed: ${data.error.message}`);
+      }
+      
+      console.log('Token exchange successful');
+      return data;
+    } catch (error) {
+      console.error('Token exchange error:', error);
+      throw new Error(`Failed to exchange authorization code: ${error.message}`);
+    }
+  }
+
   async validateFacebookToken(accessToken: string): Promise<any> {
     try {
       // Verify Facebook access token by making a request to Facebook Graph API

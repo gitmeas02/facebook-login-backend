@@ -1,14 +1,14 @@
 import {
-  Body,
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Post,
-  Req,
-  UseGuards,
-  UsePipes,
-  ValidationPipe
+    Body,
+    Controller,
+    Get,
+    HttpException,
+    HttpStatus,
+    Post,
+    Req,
+    UseGuards,
+    UsePipes,
+    ValidationPipe
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FacebookLoginDto } from '../dto/facebook-login.dto';
@@ -18,6 +18,50 @@ import { AuthService } from '../services/auth.service';
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
+
+  @Post('facebook/auth-code')
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async facebookAuthCode(@Body() body: { code: string; redirectUri: string }): Promise<LoginResponseDto> {
+    try {
+      console.log('Received Facebook auth code request:', {
+        code: body.code ? '***PROVIDED***' : 'MISSING',
+        redirectUri: body.redirectUri
+      });
+
+      if (!body.code || !body.redirectUri) {
+        throw new HttpException('Authorization code and redirect URI are required', HttpStatus.BAD_REQUEST);
+      }
+
+      // Exchange authorization code for access token
+      const tokenData = await this.authService.exchangeCodeForToken(body.code, body.redirectUri);
+      console.log('Token exchange successful');
+
+      // Get user data from Facebook
+      const facebookUser = await this.authService.validateFacebookToken(tokenData.access_token);
+      console.log('Facebook user validation successful:', {
+        id: facebookUser.id,
+        name: facebookUser.name,
+        email: facebookUser.email
+      });
+
+      // Create login data
+      const loginData: FacebookLoginDto = {
+        userID: facebookUser.id,
+        name: facebookUser.name,
+        email: facebookUser.email,
+        profilePicture: facebookUser.picture?.data?.url,
+        accessToken: tokenData.access_token,
+      };
+
+      return await this.authService.facebookLogin(loginData);
+    } catch (error) {
+      console.error('Facebook auth code processing error:', error.message);
+      throw new HttpException(
+        error.message || 'Facebook authentication failed',
+        error.status || HttpStatus.BAD_REQUEST
+      );
+    }
+  }
 
   @Post('facebook/login')
   @UsePipes(new ValidationPipe({ transform: true }))
