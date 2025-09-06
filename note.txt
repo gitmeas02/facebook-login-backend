@@ -31,3 +31,13 @@ pause
 // d:\FacebookLogin\facebook_backend\ssl>cd d:\FacebookLogin\facebook_backend && tasklist | findstr node
 // d:\FacebookLogin\facebook_backend\ssl>taskkill /f /im node.exe                                                 
 // d:\FacebookLogin\facebook_backend\ssl>cd d:\FacebookLogin\facebook_backend\ssl && move cert.pem cert.pem.backup && move key.pem key.pem.backup
+
+Development:
+├── Backend: http://localhost:3000 ← No SSL needed!
+├── Frontend: https://localhost:8080 ← Vite handles this
+└── Facebook OAuth: ✅ Working
+
+Production (future):
+├── Backend: https://yourapp.com ← SSL needed
+├── Frontend: https://yourapp.com ← SSL needed  
+└── Facebook OAuth: ✅ Will work

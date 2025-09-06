@@ -57,15 +57,19 @@ export class AuthService {
       
       console.log('Exchanging authorization code for access token...');
       console.log('App ID:', appId);
+      console.log('Code length:', code?.length || 0);
+      console.log('Code preview:', code?.substring(0, 20) + '...' || 'NO CODE');
       console.log('Redirect URI:', redirectUri);
       
-      const tokenUrl = `https://graph.facebook.com/v23.0/oauth/access_token?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${appSecret}&code=${code}`;
+      const tokenUrl = `https://graph.facebook.com/v23.0/oauth/access_token?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${appSecret}&code=${encodeURIComponent(code)}`;
       
+      console.log('Making request to Facebook...');
       const response = await fetch(tokenUrl, {
         method: 'GET',
       });
       
       const data = await response.json();
+      console.log('Facebook response:', data);
       
       if (data.error) {
         console.error('Facebook token exchange error:', data.error);
